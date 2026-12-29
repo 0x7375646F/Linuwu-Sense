@@ -4749,13 +4749,22 @@ static acpi_status get_kb_status(struct get_four_zoned_kb_output *out){
      u64 *zones[] = { &output->zone1, &output->zone2, &output->zone3, &output->zone4 };
      u8 zone_ids[] = { 0x1, 0x2, 0x4, 0x8 };
  
-     for (int i = 0; i < 4; i++) {
-         status = WMI_gaming_execute_u64(ACER_WMID_GET_GAMING_RGB_KB_METHODID, zone_ids[i], zones[i]);
-         if (ACPI_FAILURE(status)) {
-             pr_err("Error getting kb status (zone %d): %s\n", i + 1, acpi_format_exception(status));
-             return status;
+     /*
+      * With an515_58_rgb_fix the firmware holds the colours already scaled by
+      * the brightness. Report the requested ones instead, otherwise they are
+      * scaled again each time the saved state is restored.
+      */
+     if (quirks->an515_58_rgb_fix && current_kb_state.per_zone) {
+         *output = current_kb_state.zones;
+     } else {
+         for (int i = 0; i < 4; i++) {
+             status = WMI_gaming_execute_u64(ACER_WMID_GET_GAMING_RGB_KB_METHODID, zone_ids[i], zones[i]);
+             if (ACPI_FAILURE(status)) {
+                 pr_err("Error getting kb status (zone %d): %s\n", i + 1, acpi_format_exception(status));
+                 return status;
+             }
+             *zones[i] = cpu_to_be64(*zones[i]) >> 32;
          }
-         *zones[i] = cpu_to_be64(*zones[i]) >> 32;
      }
  
      /* Fetching Brighness Value */
@@ -4857,6 +4866,7 @@ static acpi_status get_kb_status(struct get_four_zoned_kb_output *out){
          }
 
          current_kb_state.per_zone = 1;
+         current_kb_state.zones = *input;
          return AE_OK;
      }
 
