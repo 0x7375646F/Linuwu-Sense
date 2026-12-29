@@ -650,6 +650,12 @@ static struct quirk_entry quirk_acer_nitro_anv16_71 = {
     .an515_58_rgb_fix = 1,
  };
 
+ static struct quirk_entry quirk_acer_nitro_an517_54 = {
+    .nitro_v4 = 1,
+    .four_zone_kb = 1,
+    .an515_58_rgb_fix = 1,
+ };
+
 static struct quirk_entry quirk_acer_nitro_an517_41 = {
     .nitro_v4 = 1,
     .four_zone_kb = 1,
@@ -812,7 +818,7 @@ static struct quirk_entry quirk_acer_nitro = {
             DMI_MATCH(DMI_SYS_VENDOR, "Acer"),
             DMI_MATCH(DMI_PRODUCT_NAME, "Nitro AN517-54"),
         },
-        .driver_data = &quirk_acer_nitro_v4,
+        .driver_data = &quirk_acer_nitro_an517_54,
     },
      {
          .callback = dmi_matched,
